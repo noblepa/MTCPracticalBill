@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University Practical Exam Bill Generator</title>
+<style>
+:root{--bg:#e9edf1;--panel:#fff;--ink:#14202b;--mut:#5b6773;--line:#c9d1d9;--acc:#0f5c7a;--accx:#fff;--field:#f6f8fa}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--panel:#18212a;--ink:#e6edf3;--mut:#93a1ae;--line:#2c3a47;--acc:#4cb3d6;--accx:#06202b;--field:#111a21}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:400px 1fr;gap:20px;padding:20px;align-items:start}
+.ui{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+h1{font-size:18px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+fieldset{border:0;border-top:1px solid var(--line);margin:14px 0 0;padding:10px 0 0}
+legend{font-weight:600;padding:0 6px 0 0}
+label{display:block;font-size:12.5px;color:var(--mut);margin:8px 0 2px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:grid;gap:6px;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:4px}
+.sess{grid-template-columns:1.4fr .8fr .8fr auto;align-items:end}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:4px;padding:6px 10px}
+button.p{background:var(--acc);color:var(--accx);border-color:var(--acc);font-weight:600;width:100%;padding:9px;margin-top:14px}
+button.x{padding:6px 9px}
+.paperwrap{overflow-x:auto}
+.paper{background:#fff;color:#000;width:200mm;min-height:285mm;margin:0 auto;padding:10mm;font:11pt/1.35 "Times New Roman",Times,serif;box-shadow:0 1px 8px rgba(0,0,0,.18)}
+.paper h2{margin:0;text-align:center;font-size:16pt}
+.paper .c{text-align:center}
+.paper .aff{margin:0}
+.paper .st{text-align:center;font-weight:bold;margin:6px 0 10px}
+.paper table{width:100%;border-collapse:collapse}
+.paper td,.paper th{border:1px solid #000;padding:3px 5px;vertical-align:middle}
+.paper th{font-weight:bold;text-align:center}
+.paper td.r{text-align:right;white-space:nowrap}
+.paper tr.cat td{font-weight:bold;background:#f0f0f0}
+.paper tr.g td{font-weight:bold}
+.paper .info td{border:0;padding:1px 4px}
+.paper .info td.l{white-space:nowrap}
+.paper .sig{display:grid;gap:12px;margin-top:34px}
+.paper .sig .slot{padding-top:30px}
+.paper .foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px}
+.paper .foot .cs{text-align:center;min-width:60mm;padding-top:34px}
+@media (max-width:900px){.app{grid-template-columns:1fr}.ui{position:static;max-height:none}}
+@media print{
+ @page{size:A4;margin:10mm}
+ body{background:#fff}.app{display:block;padding:0}.ui{display:none}
+ .paperwrap{overflow:visible}.paper{box-shadow:none;width:auto;min-height:0;margin:0;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<form class="ui" onsubmit="return false">
+  <h1>Practical exam bill</h1>
+  <p class="sub">Fill in the details and the bill updates beside it. Nothing is saved; reloading clears the form.</p>
+  <label for="preset">Start from an earlier bill</label>
+  <select id="preset"></select>
+
+  <fieldset><legend>Examination</legend>
+    <div class="g2">
+      <div><label>Semester</label><input data-p="sem"></div>
+      <div><label>Course</label><input data-p="course"></div>
+      <div><label>Month and year</label><input type="month" data-p="month"></div>
+      <div><label>Duration</label><input data-p="dur"></div>
+    </div>
+    <label>Paper code and title</label><input data-p="paper">
+    <label>Time (one line per slot)</label><textarea rows="2" data-p="time"></textarea>
+    <label>Batches (one per line)</label><textarea rows="3" data-p="batches"></textarea>
+  </fieldset>
+
+  <fieldset><legend>Sessions</legend>
+    <div id="sessions"></div>
+    <button type="button" data-act="addS">Add session</button>
+  </fieldset>
+
+  <fieldset><legend>Remuneration heads</legend>
+    <div id="cats"></div>
+    <button type="button" data-act="addC">Add head</button>
+  </fieldset>
+
+  <fieldset><legend>Signatures</legend>
+    <div class="g2">
+      <div><label>External examiner 1</label><input data-p="ex.0.name"></div>
+      <div><label>College</label><input data-p="ex.0.college"></div>
+      <div><label>External examiner 2 (optional)</label><input data-p="ex.1.name"></div>
+      <div><label>College</label><input data-p="ex.1.college"></div>
+    </div>
+    <label>Chief Superintendent (name, optional)</label><input data-p="cs">
+    <div class="g2">
+      <div><label>Place</label><input data-p="place"></div>
+      <div><label>Date</label><input type="date" data-p="date"></div>
+    </div>
+  </fieldset>
+  <button class="p" type="button" onclick="window.print()">Print or save as PDF</button>
+</form>
+<div class="paperwrap"><div class="paper" id="paper"></div></div>
+</div>
+
+<script>
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const mk=(t,m,r)=>({title:t,name:"",mode:m,rate:r});
+const stdM=()=>[mk("Skilled Assistant","batch",175.8),mk("Lab Staff","cand",15.2),mk("Mechanic","cand",7.1),mk("Store Keeper","day",70.3),mk("Cost of Materials","cand",58.7)];
+const stdB=()=>[mk("Skilled Assistant","cand",10.8),mk("Lab Staff","cand",8.75),mk("Mechanic","day",70.3),mk("Store Keeper","day",70.3),mk("Cost of Materials","cand",13.85)];
+const E=c=>({name:"",college:c});
+const ex1=[E("NSS College, Changanasserry"),E("")];
+const ex2=[E("St. Aloysius College, Edathua"),E("St. Aloysius College, Edathua")];
+const exB=[E("Mar Thoma College, Tiruvalla"),E("")];
+const baseM={course:"M. Sc. Physics",month:"2025-07",dur:"5 Hours",cs:"",place:"Tiruvalla"};
+const baseB={course:"B. Sc. Physics (Hons)",month:"2026-11",dur:"2 Hours",cs:"",place:"Tiruvalla",cats:null,ex:null};
+const B=(o)=>({...baseB,...o,cats:stdB(),ex:JSON.parse(JSON.stringify(exB))});
+const AMFN="FN - 10:00 am to 12:00 Noon\nAN - 1:30 pm to 3:30 pm";
+const PRESETS={
+ "Blank":{...baseM,sem:"",paper:"",time:"",batches:"",sessions:[{date:"",batch:"A",n:0}],cats:stdM(),ex:[E(""),E("")],date:""},
+ "M.Sc. I Year – General Physics":{...baseM,sem:"I & II",paper:"PH0101P – General Physics Practical",time:"9:30 am to 2:30 pm",batches:"A - 240011012320 - 240011012326 (7)\nB - 240011012327 - 240011012332 (6)",sessions:[{date:"2025-08-04",batch:"A",n:7},{date:"2025-08-05",batch:"B",n:6}],cats:stdM(),ex:ex1,date:"2025-08-05"},
+ "M.Sc. I Year – Electronics":{...baseM,sem:"I & II",paper:"PH0102P – Electronics Practical",time:"10:00 am to 3:00 pm",batches:"A - 240011012320 - 240011012326 (7)\nB - 240011012327 - 240011012332 (6)",sessions:[{date:"2025-08-04",batch:"B",n:6},{date:"2025-08-05",batch:"A",n:7}],cats:stdM(),ex:ex1,date:"2025-08-05"},
+ "M.Sc. II Year – Computational Physics":{...baseM,sem:"III & IV",paper:"PH0104P – Computational Physics Practical",time:"9:30 am to 2:30 pm",batches:"A - 230011012465 – 468 (4)\nB - 230011012469 – 472 (4)",sessions:[{date:"2025-07-16",batch:"A",n:4},{date:"2025-07-17",batch:"B",n:4}],cats:stdM(),ex:ex2,date:"2025-07-18"},
+ "M.Sc. II Year – Material Science":{...baseM,sem:"III & IV",paper:"PH8103P – Advanced Practicals in Material Science",time:"10:00 am to 3:00 pm",batches:"A - 230011012469 – 472 (4)\nB - 230011012465 – 468 (4)",sessions:[{date:"2025-07-16",batch:"A",n:4},{date:"2025-07-17",batch:"B",n:4}],cats:stdM(),ex:ex2,date:"2025-07-18"},
+ "M.Sc. II Year – Viva":{...baseM,sem:"III & IV",paper:"Project Evaluation & Viva-voce",time:"9:30 am onwards",dur:"",batches:"A - 230011012465 – 472 (8)",sessions:[{date:"2025-07-18",batch:"A",n:8}],cats:[mk("Peon for Viva","day",21.6)],ex:ex2,date:"2025-07-18"},
+ "B.Sc. Sem 5 – Radiological Physics":B({sem:"V",paper:"MG5DSEPHYA00 - Introduction to Radiological Physics",time:AMFN,batches:"A - MG24101A8789-8797 (9) - FN\nB - MG24101A8798-8805 (8) - AN",sessions:[{date:"2026-11-23",batch:"A",n:9},{date:"2026-11-23",batch:"B",n:8}],date:"2026-11-13"}),
+ "B.Sc. Sem 5 – Physics of Advanced Materials":B({sem:"V",paper:"MG5DSEPHY304 - Physics of Advanced Materials",time:AMFN,batches:"A - MG24101A8789-8797 (9) - FN\nB - MG24101A8798-8805 (8) - AN",sessions:[{date:"2026-11-13",batch:"A",n:9},{date:"2026-11-13",batch:"B",n:8}],date:"2026-11-13"}),
+ "B.Sc. Sem 3 – Principles of Mechanics":B({sem:"III",paper:"MG3DSCPHY200 - Principles of Mechanics",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8529-8532 (7)",sessions:[{date:"2026-11-25",batch:"A",n:7}],date:"2026-11-25"}),
+ "B.Sc. Sem 3 – Medical Physics":B({sem:"III",paper:"MG3DSEPHYA00 - Introduction to Medical Physics",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8529-8532 (7)",sessions:[{date:"2026-11-26",batch:"A",n:7}],date:"2026-11-26"}),
+ "B.Sc. Sem 3 – Minor":B({sem:"III",course:"B. Sc. (Hons)",paper:"MG3DSCPHY202 - Atomic and Molecular Spectroscopy",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8372-8374, 8376-8378 (6)",sessions:[{date:"2026-11-26",batch:"A",n:6}],date:"2026-11-26"}),
+ "B.Sc. Sem 1 – MDC":B({sem:"I",course:"B. Sc. (Hons)",month:"2025-12",paper:"MG1MDCPHY100 - Physics Around You",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8549 (1)",sessions:[{date:"2025-12-05",batch:"A",n:1}],date:"2025-12-05"}),
+ "B.Sc. Sem 1 – Major":B({sem:"I",month:"2025-12",paper:"",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A (8)",sessions:[{date:"2025-12-12",batch:"A",n:8}],date:"2025-12-12"}),
+ "B.Sc. Sem 1 – Minor":B({sem:"I",course:"B. Sc. (Hons)",month:"2025-12",paper:"",time:"1:30 pm to 3:30 pm",batches:"A - MG25101A (6)",sessions:[{date:"2025-12-12",batch:"A",n:6}],date:"2025-12-12"})
+};
+let S;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rs=p=>(p/100).toFixed(2);
+const dmy=d=>d?d.split("-").reverse().join("-"):"";
+const getP=(o,p)=>p.split(".").reduce((a,k)=>a?.[k],o);
+function setP(o,p,v){const k=p.split(".");const l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v}
+
+const ON=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+const TN=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+const w99=n=>n<20?ON[n]:TN[Math.floor(n/10)]+(n%10?" "+ON[n%10]:"");
+const w999=n=>(n>=100?ON[Math.floor(n/100)]+" Hundred"+(n%100?" ":""):"")+(n%100?w99(n%100):"");
+function words(n){
+  if(n===0)return"Zero";
+  const parts=[[1e7,"Crore"],[1e5,"Lakh"],[1e3,"Thousand"]];let out=[];
+  for(const[v,name]of parts){const q=Math.floor(n/v);if(q){out.push(w999(q)+" "+name);n%=v}}
+  if(n)out.push(w999(n));return out.join(" ");
+}
+function inWords(paise){
+  const r=Math.floor(paise/100),p=paise%100;
+  return "Rupees "+words(r)+(p?" and "+words(p)+" Paise":" Only");
+}
+
+function calc(){
+  let grand=0;
+  const blocks=S.cats.map(c=>{
+    const r=Math.round((+c.rate||0)*100);let total=0;
+    const seen=new Set();
+    const lines=S.sessions.map(s=>{
+      const n=+s.n||0;let amt=r,dup=false;
+      if(c.mode==="cand")amt=r*n;
+      if(c.mode==="day"){dup=seen.has(s.date);seen.add(s.date);amt=dup?0:r}
+      total+=amt;
+      return{date:dmy(s.date),batch:`${esc(s.batch)} - ${n}`,dup,
+        calc:dup?"":c.mode==="cand"?`${rs(r)} x ${n}`:c.mode==="day"?`${rs(r)} x 1`:rs(r),
+        rate:dup?"":`Rs. ${rs(r)} per ${c.mode==="cand"?"candidate":c.mode==="batch"?"batch per day":"day"}`,amt};
+    });
+    grand+=total;return{c,lines,total};
+  });
+  return{blocks,grand};
+}
+
+function render(){
+  const{blocks,grand}=calc();
+  const[y,m]=(S.month||"").split("-");
+  const my=y?`${MONTHS[+m-1]} ${y}`:"";
+  const rows=blocks.map((b,i)=>{
+    const L=b.lines.length||1;
+    let h=`<tr class="cat"><td colspan="7">${i+1}. ${esc(b.c.title)}</td></tr>`;
+    b.lines.forEach((l,j)=>{
+      h+="<tr>"+(j===0?`<td rowspan="${L}">${esc(b.c.name)}</td>`:"")+
+        `<td>${l.date}</td><td>${l.batch}</td><td class="r">${l.calc}</td><td>${l.rate}</td><td class="r">${l.dup?"":rs(l.amt)}</td>`+
+        (j===0?`<td rowspan="${L}" class="r"><b>${rs(b.total)}</b></td>`:"")+"</tr>";
+    });
+    return h;
+  }).join("");
+  const exs=S.ex.filter(e=>e.name.trim()||e.college.trim());
+  $("#paper").innerHTML=`
+  <h2>Mar Thoma College, Tiruvalla</h2>
+  <p class="c aff">affiliated to Mahatma Gandhi University, Kerala</p>
+  <p class="st">Statement for the claim of Bill of charges on account of the conduct of University Practical Examination</p>
+  <table class="info">
+   <tr><td class="l">Semester</td><td>${esc(S.sem)}</td><td class="l">Course :</td><td>${esc(S.course)}</td></tr>
+   <tr><td class="l">Month &amp; Year :</td><td>${esc(my)}</td><td class="l">Time :</td><td>${esc(S.time).replace(/\n/g,"<br>")}</td></tr>
+   <tr><td class="l">Paper Code :</td><td>${esc(S.paper)}</td><td class="l">Duration :</td><td>${esc(S.dur)}</td></tr>
+   <tr><td class="l" style="vertical-align:top">Batches :</td><td colspan="3">${esc(S.batches).replace(/\n/g,"<br>")}</td></tr>
+  </table>
+  <table style="margin-top:10px">
+   <tr><th>Remuneration</th><th>Date</th><th>Batch No.</th><th>Method of calculation</th><th>Rate (Rs.)</th><th>Amount (Rs.)</th><th>Total (Rs.)</th></tr>
+   ${rows}
+   <tr class="g"><td colspan="6">Grand Total Rs.</td><td class="r">${rs(grand)}</td></tr>
+   <tr><td colspan="2"><b>Grand Total (in Words)</b></td><td colspan="5">${inWords(grand)}</td></tr>
+  </table>
+  <div class="sig" style="grid-template-columns:repeat(${Math.max(exs.length,1)},1fr)">
+   ${(exs.length?exs:[{name:"",college:""}]).map(e=>`<div class="slot">Name &amp; Address of External Examiner (with dated signature)<br><b>${esc(e.name)}</b><br>${esc(e.college)}</div>`).join("")}
+  </div>
+  <div class="foot">
+   <div>Name &amp; dated signature of HOD,<br>Department of Physics, Mar Thoma College, Tiruvalla</div>
+   <div class="cs"><b>${esc(S.cs)}</b><br>Signature of Chief Superintendent</div>
+  </div>
+  <p style="margin:14px 0 0">Place : ${esc(S.place)}<br>Date: ${dmy(S.date)}</p>`;
+}
+
+function lists(){
+  $("#sessions").innerHTML=S.sessions.map((s,i)=>`
+   <div class="row sess">
+    <div><label>Date</label><input type="date" data-p="sessions.${i}.date" value="${esc(s.date)}"></div>
+    <div><label>Batch</label><input data-p="sessions.${i}.batch" value="${esc(s.batch)}"></div>
+    <div><label>Candidates</label><input type="number" min="0" data-p="sessions.${i}.n" value="${esc(s.n)}"></div>
+    <button type="button" class="x" data-act="delS" data-i="${i}" aria-label="Remove session">✕</button>
+   </div>`).join("");
+  $("#cats").innerHTML=S.cats.map((c,i)=>`
+   <div class="row">
+    <div class="g2">
+     <div><label>Head</label><input data-p="cats.${i}.title" value="${esc(c.title)}"></div>
+     <div><label>Name (if any)</label><input data-p="cats.${i}.name" value="${esc(c.name)}"></div>
+     <div><label>Rate (Rs.)</label><input type="number" step="0.01" min="0" data-p="cats.${i}.rate" value="${esc(c.rate)}"></div>
+     <div><label>Paid</label><select data-p="cats.${i}.mode">
+       ${[["batch","per batch per day"],["cand","per candidate"],["day","per day"]].map(([v,t])=>`<option value="${v}"${c.mode===v?" selected":""}>${t}</option>`).join("")}
+     </select></div>
+    </div>
+    <button type="button" data-act="delC" data-i="${i}">Remove this head</button>
+   </div>`).join("");
+}
+
+function fill(){
+  document.querySelectorAll("[data-p]").forEach(el=>{
+    const v=getP(S,el.dataset.p);if(v!==undefined)el.value=v;
+  });
+}
+function load(name){
+  S=JSON.parse(JSON.stringify(PRESETS[name]));
+  lists();fill();render();
+}
+
+document.addEventListener("input",e=>{
+  const p=e.target.dataset?.p;if(!p)return;
+  setP(S,p,e.target.type==="number"?e.target.value:e.target.value);
+  render();
+});
+document.addEventListener("click",e=>{
+  const a=e.target.dataset?.act;if(!a)return;
+  const i=+e.target.dataset.i;
+  if(a==="addS")S.sessions.push({date:"",batch:"",n:0});
+  if(a==="delS")S.sessions.splice(i,1);
+  if(a==="addC")S.cats.push({title:"New head",name:"",mode:"day",rate:0});
+  if(a==="delC")S.cats.splice(i,1);
+  lists();render();
+});
+const opt=k=>`<option>${k}</option>`,ks=Object.keys(PRESETS);
+$("#preset").innerHTML=opt("Blank")+["M.Sc.","B.Sc."].map(g=>`<optgroup label="${g}">${ks.filter(k=>k.startsWith(g)).map(opt).join("")}</optgroup>`).join("");
+$("#preset").addEventListener("change",e=>load(e.target.value));
+$("#preset").selectedIndex=1;
+load(Object.keys(PRESETS)[1]);
+</script>
+</body>
+</html>
