@@ -58,6 +58,11 @@ button.x{padding:6px 9px}
   <label for="preset">Start from an earlier bill</label>
   <select id="preset"></select>
 
+  <fieldset><legend>College</legend>
+    <label>College name</label><input data-p="college">
+    <label>Affiliation line</label><input data-p="aff">
+  </fieldset>
+
   <fieldset><legend>Examination</legend>
     <div class="g2">
       <div><label>Semester</label><input data-p="sem"></div>
@@ -107,8 +112,9 @@ const E=c=>({name:"",college:c});
 const ex1=[E("NSS College, Changanasserry"),E("")];
 const ex2=[E("St. Aloysius College, Edathua"),E("St. Aloysius College, Edathua")];
 const exB=[E("Mar Thoma College, Tiruvalla"),E("")];
-const baseM={course:"M. Sc. Physics",month:"2025-07",dur:"5 Hours",cs:"",place:"Tiruvalla"};
-const baseB={course:"B. Sc. Physics (Hons)",month:"2026-11",dur:"2 Hours",cs:"",place:"Tiruvalla",cats:null,ex:null};
+const inst={college:"Mar Thoma College, Tiruvalla",aff:"affiliated to Mahatma Gandhi University, Kerala"};
+const baseM={...inst,course:"M. Sc. Physics",month:"2025-07",dur:"5 Hours",cs:"",place:"Tiruvalla"};
+const baseB={...inst,course:"B. Sc. Physics (Hons)",month:"2026-11",dur:"2 Hours",cs:"",place:"Tiruvalla",cats:null,ex:null};
 const B=(o)=>({...baseB,...o,cats:stdB(),ex:JSON.parse(JSON.stringify(exB))});
 const AMFN="FN - 10:00 am to 12:00 Noon\nAN - 1:30 pm to 3:30 pm";
 const PRESETS={
@@ -185,8 +191,8 @@ function render(){
   }).join("");
   const exs=S.ex.filter(e=>e.name.trim()||e.college.trim());
   $("#paper").innerHTML=`
-  <h2>Mar Thoma College, Tiruvalla</h2>
-  <p class="c aff">affiliated to Mahatma Gandhi University, Kerala</p>
+  <h2>${esc(S.college)}</h2>
+  <p class="c aff">${esc(S.aff)}</p>
   <p class="st">Statement for the claim of Bill of charges on account of the conduct of University Practical Examination</p>
   <table class="info">
    <tr><td class="l">Semester</td><td>${esc(S.sem)}</td><td class="l">Course :</td><td>${esc(S.course)}</td></tr>
@@ -204,7 +210,7 @@ function render(){
    ${(exs.length?exs:[{name:"",college:""}]).map(e=>`<div class="slot">Name &amp; Address of External Examiner (with dated signature)<br><b>${esc(e.name)}</b><br>${esc(e.college)}</div>`).join("")}
   </div>
   <div class="foot">
-   <div>Name &amp; dated signature of HOD,<br>Department of Physics, Mar Thoma College, Tiruvalla</div>
+   <div>Name &amp; dated signature of HOD</div>
    <div class="cs"><b>${esc(S.cs)}</b><br>Signature of Chief Superintendent</div>
   </div>
   <p style="margin:14px 0 0">Place : ${esc(S.place)}<br>Date: ${dmy(S.date)}</p>`;
