@@ -109,8 +109,8 @@ const mk=(t,m,r)=>({title:t,name:"",mode:m,rate:r});
 const stdM=()=>[mk("Skilled Assistant","batch",175.8),mk("Lab Staff","cand",15.2),mk("Mechanic","cand",7.1),mk("Store Keeper","day",70.3),mk("Cost of Materials","cand",58.7)];
 const stdB=()=>[mk("Skilled Assistant","cand",10.8),mk("Lab Staff","cand",8.75),mk("Mechanic","day",70.3),mk("Store Keeper","day",70.3),mk("Cost of Materials","cand",13.85)];
 const E=c=>({name:"",college:c});
-const ex1=[E("NSS College, Changanasserry"),E("")];
-const ex2=[E("St. Aloysius College, Edathua"),E("St. Aloysius College, Edathua")];
+const ex1=[E("College"),E("")];
+const ex2=[E("College"),E("College")];
 const exB=[E("Mar Thoma College, Tiruvalla"),E("")];
 const inst={college:"Mar Thoma College, Tiruvalla",aff:"affiliated to Mahatma Gandhi University, Kerala"};
 const baseM={...inst,course:"M. Sc. Physics",month:"2025-07",dur:"5 Hours",cs:"",place:"Tiruvalla"};
@@ -119,17 +119,17 @@ const B=(o)=>({...baseB,...o,cats:stdB(),ex:JSON.parse(JSON.stringify(exB))});
 const AMFN="FN - 10:00 am to 12:00 Noon\nAN - 1:30 pm to 3:30 pm";
 const PRESETS={
  "Blank":{...baseM,sem:"",paper:"",time:"",batches:"",sessions:[{date:"",batch:"A",n:0}],cats:stdM(),ex:[E(""),E("")],date:""},
- "M.Sc. I Year – General Physics":{...baseM,sem:"I & II",paper:"PH0101P – General Physics Practical",time:"9:30 am to 2:30 pm",batches:"A - 240011012320 - 240011012326 (7)\nB - 240011012327 - 240011012332 (6)",sessions:[{date:"2025-08-04",batch:"A",n:7},{date:"2025-08-05",batch:"B",n:6}],cats:stdM(),ex:ex1,date:"2025-08-05"},
- "M.Sc. I Year – Electronics":{...baseM,sem:"I & II",paper:"PH0102P – Electronics Practical",time:"10:00 am to 3:00 pm",batches:"A - 240011012320 - 240011012326 (7)\nB - 240011012327 - 240011012332 (6)",sessions:[{date:"2025-08-04",batch:"B",n:6},{date:"2025-08-05",batch:"A",n:7}],cats:stdM(),ex:ex1,date:"2025-08-05"},
- "M.Sc. II Year – Computational Physics":{...baseM,sem:"III & IV",paper:"PH0104P – Computational Physics Practical",time:"9:30 am to 2:30 pm",batches:"A - 230011012465 – 468 (4)\nB - 230011012469 – 472 (4)",sessions:[{date:"2025-07-16",batch:"A",n:4},{date:"2025-07-17",batch:"B",n:4}],cats:stdM(),ex:ex2,date:"2025-07-18"},
- "M.Sc. II Year – Material Science":{...baseM,sem:"III & IV",paper:"PH8103P – Advanced Practicals in Material Science",time:"10:00 am to 3:00 pm",batches:"A - 230011012469 – 472 (4)\nB - 230011012465 – 468 (4)",sessions:[{date:"2025-07-16",batch:"A",n:4},{date:"2025-07-17",batch:"B",n:4}],cats:stdM(),ex:ex2,date:"2025-07-18"},
- "M.Sc. II Year – Viva":{...baseM,sem:"III & IV",paper:"Project Evaluation & Viva-voce",time:"9:30 am onwards",dur:"",batches:"A - 230011012465 – 472 (8)",sessions:[{date:"2025-07-18",batch:"A",n:8}],cats:[mk("Peon for Viva","day",21.6)],ex:ex2,date:"2025-07-18"},
- "B.Sc. Sem 5 – Radiological Physics":B({sem:"V",paper:"MG5DSEPHYA00 - Introduction to Radiological Physics",time:AMFN,batches:"A - MG24101A8789-8797 (9) - FN\nB - MG24101A8798-8805 (8) - AN",sessions:[{date:"2026-11-23",batch:"A",n:9},{date:"2026-11-23",batch:"B",n:8}],date:"2026-11-13"}),
- "B.Sc. Sem 5 – Physics of Advanced Materials":B({sem:"V",paper:"MG5DSEPHY304 - Physics of Advanced Materials",time:AMFN,batches:"A - MG24101A8789-8797 (9) - FN\nB - MG24101A8798-8805 (8) - AN",sessions:[{date:"2026-11-13",batch:"A",n:9},{date:"2026-11-13",batch:"B",n:8}],date:"2026-11-13"}),
- "B.Sc. Sem 3 – Principles of Mechanics":B({sem:"III",paper:"MG3DSCPHY200 - Principles of Mechanics",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8529-8532 (7)",sessions:[{date:"2026-11-25",batch:"A",n:7}],date:"2026-11-25"}),
- "B.Sc. Sem 3 – Medical Physics":B({sem:"III",paper:"MG3DSEPHYA00 - Introduction to Medical Physics",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8529-8532 (7)",sessions:[{date:"2026-11-26",batch:"A",n:7}],date:"2026-11-26"}),
- "B.Sc. Sem 3 – Minor":B({sem:"III",course:"B. Sc. (Hons)",paper:"MG3DSCPHY202 - Atomic and Molecular Spectroscopy",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8372-8374, 8376-8378 (6)",sessions:[{date:"2026-11-26",batch:"A",n:6}],date:"2026-11-26"}),
- "B.Sc. Sem 1 – MDC":B({sem:"I",course:"B. Sc. (Hons)",month:"2025-12",paper:"MG1MDCPHY100 - Physics Around You",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A8549 (1)",sessions:[{date:"2025-12-05",batch:"A",n:1}],date:"2025-12-05"}),
+ "M.Sc. I Year – General Physics":{...baseM,sem:"I & II",paper:"PH0101P – General Physics Practical",time:"9:30 am to 2:30 pm",batches:"A - 230xxxx – xxxx (7)\nB - 230xxxx – xxxx (6)",sessions:[{date:"2025-08-04",batch:"A",n:7},{date:"2025-08-05",batch:"B",n:6}],cats:stdM(),ex:ex1,date:"2025-08-05"},
+ "M.Sc. I Year – Electronics":{...baseM,sem:"I & II",paper:"PH0102P – Electronics Practical",time:"10:00 am to 3:00 pm",batches:"A - 230xxxx – xxxx (7)\nB - 230xxxx – xxxx (6)",sessions:[{date:"2025-08-04",batch:"B",n:6},{date:"2025-08-05",batch:"A",n:7}],cats:stdM(),ex:ex1,date:"2025-08-05"},
+ "M.Sc. II Year – Computational Physics":{...baseM,sem:"III & IV",paper:"PH0104P – Computational Physics Practical",time:"9:30 am to 2:30 pm",batches:"A - 230xxxx – xxxx (4)\nB - 230xxxx – xxxx (4)",sessions:[{date:"2025-07-16",batch:"A",n:4},{date:"2025-07-17",batch:"B",n:4}],cats:stdM(),ex:ex2,date:"2025-07-18"},
+ "M.Sc. II Year – Material Science":{...baseM,sem:"III & IV",paper:"PH8103P – Advanced Practicals in Material Science",time:"10:00 am to 3:00 pm",batches:"A - 230xxxx – xxxx (4)\nB - 230xxxx – xxxx (4)",sessions:[{date:"2025-07-16",batch:"A",n:4},{date:"2025-07-17",batch:"B",n:4}],cats:stdM(),ex:ex2,date:"2025-07-18"},
+ "M.Sc. II Year – Viva":{...baseM,sem:"III & IV",paper:"Project Evaluation & Viva-voce",time:"9:30 am onwards",dur:"",batches:"A - 230xxxx – xxxx (8)",sessions:[{date:"2025-07-18",batch:"A",n:8}],cats:[mk("Peon for Viva","day",21.6)],ex:ex2,date:"2025-07-18"},
+ "B.Sc. Sem 5 – Radiological Physics":B({sem:"V",paper:"MG5DSEPHYA00 - Introduction to Radiological Physics",time:AMFN,batches:"A - 230xxxx – xxxx (9) - FN\nB - MG24101A8798-8805 (8) - AN",sessions:[{date:"2026-11-23",batch:"A",n:9},{date:"2026-11-23",batch:"B",n:8}],date:"2026-11-13"}),
+ "B.Sc. Sem 5 – Physics of Advanced Materials":B({sem:"V",paper:"MG5DSEPHY304 - Physics of Advanced Materials",time:AMFN,batches:"A - 230xxxx – xxxx (9) - FN\nB - MG24101A8798-8805 (8) - AN",sessions:[{date:"2026-11-13",batch:"A",n:9},{date:"2026-11-13",batch:"B",n:8}],date:"2026-11-13"}),
+ "B.Sc. Sem 3 – Principles of Mechanics":B({sem:"III",paper:"MG3DSCPHY200 - Principles of Mechanics",time:"10:00 am to 12:00 Noon",batches:"A - 230xxxx – xxxx (7)",sessions:[{date:"2026-11-25",batch:"A",n:7}],date:"2026-11-25"}),
+ "B.Sc. Sem 3 – Medical Physics":B({sem:"III",paper:"MG3DSEPHYA00 - Introduction to Medical Physics",time:"10:00 am to 12:00 Noon",batches:"A - 230xxxx – xxxx (7)",sessions:[{date:"2026-11-26",batch:"A",n:7}],date:"2026-11-26"}),
+ "B.Sc. Sem 3 – Minor":B({sem:"III",course:"B. Sc. (Hons)",paper:"MG3DSCPHY202 - Atomic and Molecular Spectroscopy",time:"10:00 am to 12:00 Noon",batches:"A - 230xxxx – xxxx (6)",sessions:[{date:"2026-11-26",batch:"A",n:6}],date:"2026-11-26"}),
+ "B.Sc. Sem 1 – MDC":B({sem:"I",course:"B. Sc. (Hons)",month:"2025-12",paper:"MG1MDCPHY100 - Physics Around You",time:"10:00 am to 12:00 Noon",batches:"A - 230xxxx (1)",sessions:[{date:"2025-12-05",batch:"A",n:1}],date:"2025-12-05"}),
  "B.Sc. Sem 1 – Major":B({sem:"I",month:"2025-12",paper:"",time:"10:00 am to 12:00 Noon",batches:"A - MG25101A (8)",sessions:[{date:"2025-12-12",batch:"A",n:8}],date:"2025-12-12"}),
  "B.Sc. Sem 1 – Minor":B({sem:"I",course:"B. Sc. (Hons)",month:"2025-12",paper:"",time:"1:30 pm to 3:30 pm",batches:"A - MG25101A (6)",sessions:[{date:"2025-12-12",batch:"A",n:6}],date:"2025-12-12"})
 };
